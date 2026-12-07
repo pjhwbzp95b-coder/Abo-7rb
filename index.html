@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#100b0d">
+  <title>ABO 7RB CLONER</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="brand"><span class="mark">7</span><div><h1>ABO 7RB</h1><p>DISCORD MANAGEMENT PANEL</p></div></div>
+      <span class="status"><i></i> لوحة الإدارة</span>
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow">SERVER TOOLS</p>
+      <h2>إدارة سيرفرك، <em>بسهولة.</em></h2>
+      <p class="sub">حمّل الرتب والقنوات، ثم عدّل أسماء العناصر التي تملك صلاحية إدارتها.</p>
+    </section>
+
+    <section class="panel">
+      <h3>الاتصال بالسيرفر</h3>
+      <div class="fields">
+        <label>معرّف السيرفر (Server ID)<input id="guildId" placeholder="مثال: 123456789012345678" inputmode="numeric"></label>
+        <label>مفتاح لوحة التحكم<input id="adminKey" type="password" placeholder="ADMIN_KEY"></label>
+      </div>
+      <button id="loadBtn" class="primary">تحميل الرتب والقنوات</button>
+      <p id="message" class="message" role="status">أدخل البيانات ثم اضغط تحميل.</p>
+    </section>
+
+    <section id="workspace" class="workspace hidden">
+      <div class="server-head"><div><small>السيرفر المتصل</small><h3 id="guildName">—</h3></div><button id="refreshBtn" class="ghost">تحديث</button></div>
+      <div class="tabs"><button class="tab active" data-tab="roles">الرتب <b id="roleCount">0</b></button><button class="tab" data-tab="channels">القنوات <b id="channelCount">0</b></button></div>
+      <div id="items" class="items"></div>
+    </section>
+    <footer>ABO 7RB CLONER <span>•</span> استخدمه فقط في السيرفرات التي تملك صلاحية إدارتها.</footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
