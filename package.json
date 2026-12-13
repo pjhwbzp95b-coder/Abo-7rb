@@ -1,12 +1,13 @@
 {
-  "name": "abo-7rb-discord-tools",
+  "name": "abo-7rb-discord-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "ABO 7RB Discord role and channel management panel",
+  "description": "Read-only Discord dashboard backend for ABO 7RB",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
   "engines": { "node": ">=20" },
   "dependencies": {
+    "cors": "^2.8.5",
     "discord.js": "^14.19.3",
     "dotenv": "^16.4.7",
     "express": "^4.21.2"

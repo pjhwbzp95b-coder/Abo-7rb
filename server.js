@@ -1,119 +1,75 @@
 require("dotenv").config();
 const express = require("express");
-const path = require("path");
-const {
-  Client,
-  GatewayIntentBits,
-  PermissionFlagsBits,
-  ChannelType
-} = require("discord.js");
+const cors = require("cors");
+const { Client, GatewayIntentBits } = require("discord.js");
 
-const app = express();
-app.use(express.json({ limit: "32kb" }));
-app.use(express.static(path.join(__dirname, "public")));
-
-const token = process.env.DISCORD_BOT_TOKEN;
-const adminKey = process.env.ADMIN_KEY;
-if (!token || !adminKey) {
-  console.error("Set DISCORD_BOT_TOKEN and ADMIN_KEY in your environment.");
-  process.exit(1);
+const required = ["DISCORD_BOT_TOKEN", "GUILD_ID", "DASHBOARD_KEY"];
+for (const key of required) {
+  if (!process.env[key]) {
+    console.error(`Missing environment variable: ${key}`);
+    process.exit(1);
+  }
 }
 
-const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+const app = express();
+app.use(express.json());
+app.use(cors({
+  origin: process.env.ALLOWED_ORIGIN || false,
+  methods: ["GET"],
+  allowedHeaders: ["x-dashboard-key", "content-type"]
+}));
 
-function requireAdmin(req, res, next) {
-  const supplied = req.get("x-admin-key");
-  if (!supplied || supplied !== adminKey) {
-    return res.status(401).json({ error: "مفتاح لوحة التحكم غير صحيح." });
+const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+let ready = false;
+
+client.once("ready", () => {
+  ready = true;
+  console.log(`Discord bot connected as ${client.user.tag}`);
+});
+
+function requireKey(req, res, next) {
+  if (req.header("x-dashboard-key") !== process.env.DASHBOARD_KEY) {
+    return res.status(401).json({ error: "Unauthorized" });
   }
   next();
 }
 
-async function getManageableGuild(guildId) {
-  const guild = await client.guilds.fetch(guildId);
-  const me = await guild.members.fetchMe();
-  if (!me.permissions.has(PermissionFlagsBits.ManageRoles) ||
-      !me.permissions.has(PermissionFlagsBits.ManageChannels)) {
-    const err = new Error("البوت يحتاج صلاحية Manage Roles و Manage Channels.");
-    err.status = 403;
-    throw err;
-  }
-  return guild;
-}
-
 app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, botReady: client.isReady() });
+  res.json({ ok: true, discordConnected: ready });
 });
 
-app.get("/api/guild/:guildId", requireAdmin, async (req, res) => {
+app.get("/api/guild", requireKey, async (_req, res) => {
+  if (!ready) return res.status(503).json({ error: "Discord bot is not ready yet" });
   try {
-    const guild = await getManageableGuild(req.params.guildId);
-    const [roles, channels] = await Promise.all([
-      guild.roles.fetch(),
-      guild.channels.fetch()
+    const guild = await client.guilds.fetch(process.env.GUILD_ID);
+    const [channels, roles] = await Promise.all([
+      guild.channels.fetch(),
+      guild.roles.fetch()
     ]);
-
     res.json({
-      guild: { id: guild.id, name: guild.name },
-      roles: [...roles.values()]
-        .filter(r => r.id !== guild.id && !r.managed)
-        .map(r => ({ id: r.id, name: r.name, position: r.position, editable: r.editable }))
-        .sort((a, b) => b.position - a.position),
-      channels: [...channels.values()]
-        .filter(c => c && [
-          ChannelType.GuildText,
-          ChannelType.GuildAnnouncement,
-          ChannelType.GuildVoice,
-          ChannelType.GuildCategory,
-          ChannelType.GuildForum
-        ].includes(c.type))
-        .map(c => ({ id: c.id, name: c.name, type: c.type, editable: Boolean(c.manageable) }))
+      id: guild.id,
+      name: guild.name,
+      memberCount: guild.memberCount,
+      channelCount: channels.filter(Boolean).size,
+      roleCount: roles.filter(Boolean).size,
+      channels: channels.filter(Boolean).map(c => ({
+        id: c.id, name: c.name, type: c.type
+      })).slice(0, 100),
+      roles: roles.filter(Boolean).map(r => ({
+        id: r.id, name: r.name, position: r.position
+      })).sort((a, b) => b.position - a.position).slice(0, 100)
     });
-  } catch (e) {
-    res.status(e.status || 400).json({ error: e.message || "تعذر تحميل السيرفر." });
+  } catch (err) {
+    console.error("Guild fetch failed:", err.message);
+    res.status(502).json({ error: "Could not read this server. Check the bot invite and GUILD_ID." });
   }
 });
 
-app.patch("/api/guild/:guildId/role/:roleId", requireAdmin, async (req, res) => {
-  try {
-    const name = String(req.body.name || "").trim();
-    if (!name || name.length > 100) return res.status(400).json({ error: "اسم الرتبة يجب أن يكون بين 1 و100 حرف." });
-    const guild = await getManageableGuild(req.params.guildId);
-    const role = await guild.roles.fetch(req.params.roleId);
-    if (!role || role.managed || !role.editable) {
-      return res.status(403).json({ error: "البوت لا يستطيع تعديل هذه الرتبة. تحقق من ترتيب الرتب." });
-    }
-    await role.setName(name, "ABO 7RB panel");
-    res.json({ ok: true, id: role.id, name: role.name });
-  } catch (e) {
-    res.status(e.status || 400).json({ error: e.message || "فشل تعديل الرتبة." });
-  }
-});
+const port = Number(process.env.PORT || 3000);
+app.listen(port, () => console.log(`ABO 7RB backend listening on ${port}`));
 
-app.patch("/api/guild/:guildId/channel/:channelId", requireAdmin, async (req, res) => {
-  try {
-    const name = String(req.body.name || "").trim();
-    if (!name || name.length > 100) return res.status(400).json({ error: "اسم القناة يجب أن يكون بين 1 و100 حرف." });
-    const guild = await getManageableGuild(req.params.guildId);
-    const channel = await guild.channels.fetch(req.params.channelId);
-    if (!channel || !channel.manageable) {
-      return res.status(403).json({ error: "البوت لا يستطيع تعديل هذه القناة." });
-    }
-    await channel.setName(name, "ABO 7RB panel");
-    res.json({ ok: true, id: channel.id, name: channel.name });
-  } catch (e) {
-    res.status(e.status || 400).json({ error: e.message || "فشل تعديل القناة." });
-  }
-});
-
-app.get("*", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
-
-const port = process.env.PORT || 3000;
-client.once("ready", () => {
-  console.log(`ABO 7RB CLONER connected as ${client.user.tag}`);
-  app.listen(port, () => console.log(`Panel running on port ${port}`));
-});
-client.login(token).catch(err => {
-  console.error("Discord login failed. Check DISCORD_BOT_TOKEN.", err.message);
+client.login(process.env.DISCORD_BOT_TOKEN).catch(err => {
+  console.error("Discord login failed. Check DISCORD_BOT_TOKEN.");
+  console.error(err.message);
   process.exit(1);
 });
