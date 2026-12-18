@@ -1,8 +1,11 @@
 import os
 import asyncio
+from dotenv import load_dotenv
 import discord
 from discord.ext import commands
 from discord import app_commands
+
+load_dotenv()
 
 
 def env_int(name: str, default: int = 0) -> int:
@@ -10,11 +13,11 @@ def env_int(name: str, default: int = 0) -> int:
     return int(val) if val.isdigit() else default
 
 
-TOKEN = MTU3OTM3NzE5OTkzMTMyNjU1OA.GV40MN.-cd1bNKgazw39oR3_iLBKJXtHKeC-CQa-94moA os.getenv("DISCORD_TOKEN", "").strip()
-WELCOME_CHANNEL_ID = MTU3OTM3NzE5OTkzMTMyNjU1OA.GV40MN.-cd1bNKgazw39oR3_iLBKJXtHKeC-CQa-94moA env_int("WELCOME_CHANNEL_ID")
-SUGGESTIONS_CHANNEL_ID = MTU3OTM3NzE5OTkzMTMyNjU1OA.GV40MN.-cd1bNKgazw39oR3_iLBKJXtHKeC-CQa-94moA env_int("SUGGESTIONS_CHANNEL_ID")
-TICKETS_CATEGORY_ID = MTU3OTM3NzE5OTkzMTMyNjU1OA.GV40MN.-cd1bNKgazw39oR3_iLBKJXtHKeC-CQa-94moA env_int("TICKETS_CATEGORY_ID")
-STAFF_ROLE_ID = MTU3OTM3NzE5OTkzMTMyNjU1OA.GV40MN.-cd1bNKgazw39oR3_iLBKJXtHKeC-CQa-94moA env_int("STAFF_ROLE_ID")
+TOKEN =MTU3OTM3NzE5OTkzMTMyNjU1OA.GV40MN.-cd1bNKgazw39oR3_iLBKJXtHKeC-CQa-94moA os.getenv("DISCORD_TOKEN", "").strip()
+WELCOME_CHANNEL_ID = env_int("WELCOME_CHANNEL_ID")
+SUGGESTIONS_CHANNEL_ID = env_int("SUGGESTIONS_CHANNEL_ID")
+TICKETS_CATEGORY_ID = env_int("TICKETS_CATEGORY_ID")
+STAFF_ROLE_ID = env_int("STAFF_ROLE_ID")
 
 intents = discord.Intents.default()
 intents.members = True
@@ -167,5 +170,5 @@ async def setup_tickets(interaction: discord.Interaction):
 
 if __name__ == "__main__":
     if not TOKEN:
-        raise RuntimeError("عيّن المتغير البيئي DISCORD_TOKEN قبل تشغيل bot.py")
+        raise RuntimeError("ضع التوكن في ملف .env داخل DISCORD_TOKEN=...")
     bot.run(TOKEN)
