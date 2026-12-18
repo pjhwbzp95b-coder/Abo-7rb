@@ -88,10 +88,20 @@
       border-radius: 12px;
       padding: 12px 14px;
       font-size: 0.95rem;
-      margin-bottom: 14px;
+      margin-bottom: 8px;
       direction: ltr;
       text-align: left;
     }
+
+    .status {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      min-height: 22px;
+    }
+
+    .status.ok { color: #86efac; }
+    .status.err { color: #fca5a5; }
 
     .discord-btn {
       width: 100%;
@@ -107,15 +117,22 @@
       padding: 15px 20px;
       border-radius: 14px;
       transition: 0.2s;
+      cursor: pointer;
     }
 
     .discord-btn:hover { background: var(--discord-hover); }
+
+    .discord-btn.disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
 
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 14px;
-      margin-top: 14px;
+      margin-top: 18px;
     }
 
     .card {
@@ -148,13 +165,14 @@
       </div>
 
       <div class="warn">
-        التوكن لا يُوضع في HTML ولا يُرسل عبر المتصفح. أدخل <strong>Client ID</strong> فقط لتوليد رابط الدعوة، وضع التوكن الجديد داخل <code>.env</code> على الخادم.
+        لا يُوضع التوكن في <code>index.html</code> ولا يُرفع على GitHub. أدخل <strong>Client ID</strong> فقط لتوليد رابط الدعوة، وضع التوكن داخل <code>.env</code> على الخادم.
       </div>
 
       <label for="clientId">Application / Client ID</label>
-      <input id="clientId" placeholder="مثال: 1579377199931326558" />
+      <input id="clientId" placeholder="مثال: 1579377199931326558" autocomplete="off" />
+      <div id="status" class="status">أدخل Client ID صحيح (أرقام فقط) لتفعيل زر الدعوة.</div>
 
-      <a id="inviteLink" class="discord-btn" href="#" target="_blank" rel="noopener noreferrer">
+      <a id="inviteLink" class="discord-btn disabled" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
         </svg>
@@ -181,18 +199,51 @@
   <script>
     const input = document.getElementById('clientId');
     const link = document.getElementById('inviteLink');
+    const statusEl = document.getElementById('status');
     const PERMISSIONS = '8';
+    const STORAGE_KEY = 'abo7rb_client_id';
+
+    input.value = localStorage.getItem(STORAGE_KEY) || '';
+
+    function isValidId(id) {
+      return /^\d{15,22}$/.test(id);
+    }
 
     function updateInvite() {
       const id = input.value.trim();
-      if (!/^\d{15,22}$/.test(id)) {
+      localStorage.setItem(STORAGE_KEY, id);
+
+      if (!id) {
         link.href = '#';
-        link.style.opacity = '0.6';
+        link.classList.add('disabled');
+        link.setAttribute('aria-disabled', 'true');
+        statusEl.className = 'status';
+        statusEl.textContent = 'أدخل Client ID صحيح (أرقام فقط) لتفعيل زر الدعوة.';
         return;
       }
-      link.style.opacity = '1';
+
+      if (!isValidId(id)) {
+        link.href = '#';
+        link.classList.add('disabled');
+        link.setAttribute('aria-disabled', 'true');
+        statusEl.className = 'status err';
+        statusEl.textContent = 'صيغة Client ID غير صحيحة — يجب أن يكون من 15 إلى 22 رقماً.';
+        return;
+      }
+
       link.href = `https://discord.com/oauth2/authorize?client_id=${id}&permissions=${PERMISSIONS}&scope=bot%20applications.commands`;
+      link.classList.remove('disabled');
+      link.setAttribute('aria-disabled', 'false');
+      statusEl.className = 'status ok';
+      statusEl.textContent = 'الرابط جاهز — اضغط الزر لإضافة البوت إلى السيرفر.';
     }
+
+    link.addEventListener('click', (e) => {
+      if (!isValidId(input.value.trim())) {
+        e.preventDefault();
+        input.focus();
+      }
+    });
 
     input.addEventListener('input', updateInvite);
     updateInvite();
