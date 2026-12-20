@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08090d">
+<title>ABO 7RB — Username Watchlist</title>
+<style>
+:root{color-scheme:dark;--bg:#08090d;--panel:#12141b;--line:#2b303d;--gold:#d7b45b;--muted:#a0a6b2}
+*{box-sizing:border-box}body{margin:0;padding:18px;background:radial-gradient(ellipse at top,#28202a 0,#08090d 48%);color:#f4f4f5;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;min-height:100vh}
+main{max-width:900px;margin:18px auto}.brand{color:var(--gold);font-weight:900;letter-spacing:3px;font-size:13px;text-align:center}
+h1{text-align:center;font-size:clamp(27px,6vw,40px);margin:9px 0 5px}.sub{text-align:center;color:var(--muted);margin:0 0 22px}
+.panel{background:rgba(18,20,27,.97);border:1px solid var(--line);border-radius:18px;padding:17px;margin:14px 0;box-shadow:0 14px 40px #0005}
+label{display:block;font-weight:750;margin-bottom:9px}
+textarea,input{width:100%;background:#090b10;color:#fff;border:1px solid #394050;border-radius:12px;padding:13px;font:inherit;outline:none}
+textarea{min-height:190px;resize:vertical;direction:ltr;text-align:left}textarea:focus,input:focus{border-color:var(--gold)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+button{border:0;border-radius:11px;padding:12px 16px;font:inherit;font-weight:800;cursor:pointer;background:var(--gold);color:#17130a;touch-action:manipulation}
+button.secondary{background:#252a35;color:#f4f4f5;border:1px solid #3b4252}
+button.danger{background:#342027;color:#ffc0c8;border:1px solid #65313d}
+button:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#0b0d13;border:1px solid var(--line);border-radius:13px;padding:12px;text-align:center}
+.stat b{display:block;font-size:23px;color:var(--gold)}.stat span{font-size:12px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);line-height:1.8}.feedback{min-height:22px;color:var(--gold);font-weight:650}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:430px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--gold);font-size:13px}
+select{background:#090b10;color:white;border:1px solid #394050;border-radius:9px;padding:8px;max-width:145px}
+.del{padding:7px 10px;background:#342027;color:#ffc0c8}
+footer{text-align:center;color:#777d89;font-size:12px;padding:20px}
+@media(max-width:520px){body{padding:10px}.stats{grid-template-columns:1fr 1fr}.panel{padding:13px}.actions button{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">ABO 7RB • BLACK EDITION</div>
+<h1>USERNAME WATCHLIST 👑</h1>
+<p class="sub">استيراد وتنظيم اليوزرات الثلاثية والرباعية في مكان واحد</p>
+
+<section class="panel">
+<label for="bulk">الصق اليوزرات هنا — كل يوزر في سطر</label>
+<textarea id="bulk" placeholder="abo7rbx&#10;abo7rbz&#10;abo7rb_1" spellcheck="false"></textarea>
+<div class="actions">
+<button id="importBtn" type="button">استيراد القائمة</button>
+<button class="secondary" id="clearBox" type="button">مسح النص</button>
+</div>
+<p class="note">يقبل اليوزرات سطرًا بسطر، ويتجاهل الأسطر الفارغة والعناوين التي تبدأ بـ # والتكرارات. تقدر تستورد 10,000 اسم دفعة واحدة.</p>
+<p id="feedback" class="feedback" aria-live="polite"></p>
+</section>
+
+<section class="panel stats">
+<div class="stat"><b id="total">0</b><span>كل اليوزرات</span></div>
+<div class="stat"><b id="unknown">0</b><span>غير مفحوص</span></div>
+<div class="stat"><b id="available">0</b><span>متاح — تأكيد يدوي</span></div>
+</section>
+
+<section class="panel">
+<label for="filter">بحث في القائمة</label>
+<input id="filter" placeholder="اكتب اليوزر للبحث..." dir="auto">
+<div class="actions">
+<button class="secondary" id="exportBtn" type="button">تصدير TXT</button>
+<button class="secondary" id="jsonBtn" type="button">تصدير JSON</button>
+<button class="danger" id="wipeBtn" type="button">حذف القائمة</button>
+</div>
+</section>
+
+<section class="panel">
+<div class="tablewrap">
+<table>
+<thead><tr><th>Username</th><th>الحالة</th><th>إجراء</th></tr></thead>
+<tbody id="items"><tr><td colspan="3" class="note">القائمة فارغة — الصق اليوزرات بالأعلى.</td></tr></tbody>
+</table>
+</div>
+<p class="note">الحالة لا تتحدث تلقائيًا؛ اختر «متاح» أو «غير متاح» يدويًا بعد التحقق. الموقع لا يفحص توفر الأسماء في Discord.</p>
+</section>
+<footer>ABO 7RB © 2026 — يتم حفظ قائمتك على هذا الجهاز والمتصفح فقط.</footer>
+</main>
+<script>
+(function(){
+'use strict';
+const KEY='abo7rb_watchlist_v3';
+const $=id=>document.getElementById(id);
+let list=[];
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(saved))list=saved.filter(x=>x&&typeof x.name==='string'&&typeof x.status==='string');}catch(e){list=[];}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(list));return true;}
+ catch(e){$('feedback').textContent='تعذر الحفظ في المتصفح. صدّر القائمة TXT للاحتفاظ بنسخة.';return false;}
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){
+ const q=$('filter').value.trim().toLowerCase();
+ const shown=list.filter(x=>x.name.toLowerCase().includes(q));
+ $('total').textContent=list.length;
+ $('unknown').textContent=list.filter(x=>x.status==='غير مفحوص').length;
+ $('available').textContent=list.filter(x=>x.status==='متاح').length;
+ if(!shown.length){$('items').innerHTML='<tr><td colspan="3" class="note">لا توجد نتائج.</td></tr>';return;}
+ const fragment=document.createDocumentFragment();
+ shown.forEach(x=>{
+  const tr=document.createElement('tr');
+  const name=document.createElement('td');name.dir='ltr';name.textContent=x.name;
+  const state=document.createElement('td');
+  const select=document.createElement('select');select.setAttribute('aria-label','حالة '+x.name);
+  ['غير مفحوص','متاح','غير متاح'].forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;o.selected=x.status===s;select.appendChild(o);});
+  select.addEventListener('change',()=>{x.status=select.value;save();render();});
+  state.appendChild(select);
+  const action=document.createElement('td');const del=document.createElement('button');del.type='button';del.className='del';del.textContent='حذف';
+  del.addEventListener('click',()=>{list=list.filter(v=>v!==x);save();render();});
+  action.appendChild(del);tr.append(name,state,action);fragment.appendChild(tr);
+ });
+ $('items').replaceChildren(fragment);
+}
+$('importBtn').addEventListener('click',()=>{
+ const lines=$('bulk').value.split(/\r?\n/).map(s=>s.trim()).filter(s=>s&&!s.startsWith('#'));
+ const existing=new Set(list.map(x=>x.name.toLowerCase()));
+ let added=0,duplicates=0,invalid=0;
+ lines.forEach(raw=>{
+  const name=raw.replace(/^@/,'').trim();
+  if(!/^[a-zA-Z0-9_.]{2,32}$/.test(name)){invalid++;return;}
+  const key=name.toLowerCase();
+  if(existing.has(key)){duplicates++;return;}
+  list.push({name,status:'غير مفحوص'});existing.add(key);added++;
+ });
+ save();render();
+ $('feedback').textContent='تمت إضافة '+added+' يوزر — مكرر: '+duplicates+' — غير مقبول: '+invalid+'.';
+});
+$('clearBox').addEventListener('click',()=>{$('bulk').value='';$('feedback').textContent='تم مسح مربع النص.';});
+$('filter').addEventListener('input',render);
+function download(name,content,type){
+ const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');
+ a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+$('exportBtn').addEventListener('click',()=>download('abo7rb-usernames.txt',list.map(x=>x.name).join('\n'),'text/plain;charset=utf-8'));
+$('jsonBtn').addEventListener('click',()=>download('abo7rb-watchlist.json',JSON.stringify(list,null,2),'application/json;charset=utf-8'));
+$('wipeBtn').addEventListener('click',()=>{if(confirm('متأكد تبي تحذف كل اليوزرات؟')){list=[];save();render();$('feedback').textContent='تم حذف القائمة.';}});
+render();
+})();
+</script>
+</body>
+</html>
