@@ -1,125 +1,267 @@
+
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#09090f">
-<title>ABO 7RB TOOLS</title>
+<title>Abo 7rb|Rayan</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#09090f;color:#f6f4fb;font-family:system-ui,Arial,sans-serif}
-header{padding:26px 15px;text-align:center;background:#101019;border-bottom:1px solid #292638}
-.logo{font-size:30px;font-weight:950;letter-spacing:1px}.logo span{color:#b56cff}
-header p,.muted{color:#9a94a6;font-size:13px}
-main{max-width:1000px;margin:22px auto;padding:0 14px}
-h2{font-size:18px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
-.tool{min-height:95px;text-align:right;background:#15141d;border:1px solid #302c3b;border-radius:14px;color:#fff;padding:15px;cursor:pointer}
-.tool:hover{border-color:#a855f7}.tool b{display:block;margin-bottom:6px}.tool small{color:#a29bad}
-.card{margin-top:16px;background:#15141d;border:1px solid #302c3b;border-radius:15px;padding:18px}
-label{display:block;color:#d2ccdc;font-size:13px;margin:12px 0 6px}
-input,textarea,select{width:100%;background:#09090f;border:1px solid #3a3545;border-radius:9px;color:white;padding:12px;font:inherit}
-textarea{min-height:145px;resize:vertical}
-button.action{background:#9333ea;color:white;border:0;border-radius:9px;padding:11px 15px;margin:8px 5px 0 0;font-weight:700;cursor:pointer}
-button.alt{background:#393344}
-.result{white-space:pre-wrap;overflow-wrap:anywhere;direction:auto;background:#09090f;border:1px solid #393443;border-radius:9px;padding:13px;margin-top:12px;min-height:42px}
-.status{color:#c4b5fd;font-size:13px;margin-top:9px}.hidden{display:none}
-iframe{width:100%;height:300px;background:white;border:1px solid #393443;border-radius:9px}
-footer{text-align:center;color:#716b7c;font-size:12px;padding:25px}
-@media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:390px){.grid{grid-template-columns:1fr}}
+:root{--bg:#070707;--panel:#121212;--red:#ff2442;--muted:#a8a8a8;--line:#44202a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#240910 0,#080808 48%,#050505 100%);color:#f5f5f5;font-family:system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:960px;margin:auto;padding:22px}
+.top{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);background:#100b0d;padding:16px 19px;border-radius:18px}
+.brand{font-weight:900;color:var(--red);font-size:21px}
+.status{font-size:12px;color:#72f0a0}
+.hero{text-align:center;padding:35px 10px 22px}
+.hero h1{font-size:clamp(32px,7vw,58px);margin:0;color:var(--red)}
+.hero p{color:#aaa}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:16px}
+.nav,.main{background:#101010;border:1px solid var(--line);border-radius:18px;padding:15px}
+.nav h3{color:#ff7182;font-size:13px}
+.nav button{width:100%;text-align:right;margin:4px 0;background:#171717;color:#eee;border:1px solid #292020;padding:12px;border-radius:11px;cursor:pointer}
+.nav button.active,.nav button:hover{border-color:var(--red);background:#2b1017}
+.panel{display:none}.panel.active{display:block}
+.panel h2{color:var(--red)}
+.muted{color:var(--muted);font-size:13px}
+.chat{height:360px;overflow:auto;background:#090909;border:1px solid #2d2023;border-radius:14px;padding:12px;margin:12px 0}
+.msg{max-width:88%;padding:11px 13px;border-radius:13px;margin:9px 0;line-height:1.6;white-space:pre-wrap}
+.bot{background:#241016;border:1px solid #64202e;margin-left:auto}
+.user{background:#202020;margin-right:auto}
+.compose{display:flex;gap:8px}
+.compose input,.field,select,textarea{width:100%;background:#090909;color:#fff;border:1px solid #49303a;border-radius:11px;padding:12px;font:inherit}
+textarea{resize:vertical}
+button.primary{background:var(--red);color:white;border:0;border-radius:11px;padding:11px 16px;font-weight:800;cursor:pointer}
+button.secondary{background:#1a1a1a;color:#eee;border:1px solid #49303a;border-radius:11px;padding:10px 14px;cursor:pointer}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tool{background:#171313;border:1px solid #44202a;border-radius:13px;padding:14px}
+.tool b{color:#ff667b}.tool p{color:#aaa;font-size:13px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.output{background:#080808;border:1px solid #49303a;padding:12px;border-radius:11px;min-height:60px;white-space:pre-wrap;overflow-wrap:anywhere}
+.footer{text-align:center;color:#666;font-size:12px;padding:20px}
+@media(max-width:650px){.layout{grid-template-columns:1fr}.nav{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}.nav h3{grid-column:1/-1}.nav button{margin:0}.tools{grid-template-columns:1fr}.wrap{padding:12px}}
 </style>
 </head>
 <body>
-<header><div class="logo">ABO <span>7RB</span> TOOLS</div><p>أدوات تعمل مباشرة داخل المتصفح ⚡</p></header>
-<main>
-<h2>⚡ اختر الأداة</h2>
-<div class="grid">
-<button class="tool" data-open="users"><b>👤 مولّد يوزرات</b><small>توليد اقتراحات حسب الاسم</small></button>
-<button class="tool" data-open="password"><b>🔐 مولّد كلمات مرور</b><small>كلمات عشوائية قوية</small></button>
-<button class="tool" data-open="tiktok"><b>🎵 TikTok</b><small>فتح الحساب باليوزر</small></button>
-<button class="tool" data-open="txt"><b>📝 TXT</b><small>كتابة وفتح وتحميل ملفات</small></button>
-<button class="tool" data-open="html"><b>🌐 HTML Lab</b><small>كتابة ومعاينة HTML</small></button>
-<button class="tool" data-open="python"><b>🐍 Python Lab</b><small>تشغيل Python داخل المتصفح</small></button>
-<button class="tool" data-open="url"><b>🔗 فاحص الروابط</b><small>فحص صيغة الرابط</small></button>
-<button class="tool" data-open="text"><b>🔤 أدوات النص</b><small>تنسيق وعدّ النصوص</small></button>
-<button class="tool" data-open="json"><b>🧩 JSON Formatter</b><small>تنسيق والتحقق من JSON</small></button>
-</div>
-<section class="card hidden" id="panel">
-<h2 id="title"></h2><div id="body"></div><div class="result hidden" id="result"></div><div class="status" id="status"></div>
+<div class="wrap">
+<header class="top">
+<div class="brand">🔥 Abo 7rb|Rayan</div>
+<div class="status">● النظام جاهز</div>
+</header>
+
+<section class="hero">
+<h1>Abo 7rb|Rayan</h1>
+<p>مساعدك الذكي — اكتب طلبك وخذ نتيجة مرتبة بملف TXT.</p>
 </section>
-<p class="muted">الأدوات المحلية تعمل داخل جهازك ولا ترفع النصوص أو الملفات. لا يمكن لملف HTML وحده الوصول إلى كلمات مرور الحسابات أو تأكيد توفر يوزرات TikTok أو إنشاء ردود ذكاء اصطناعي دون خدمة خارجية.</p>
+
+<div class="layout">
+<aside class="nav">
+<h3>لوحة التحكم</h3>
+<button class="active" data-tab="chat">✍️ النصوص</button>
+<button data-tab="txt">📄 ملف TXT</button>
+<button data-tab="tools">🧰 الأدوات</button>
+<button data-tab="usernames">🔤 مولّد اليوزرات</button>
+<button data-tab="code">💻 مولّد الأكواد</button>
+<button data-tab="about">⚙️ عن الموقع</button>
+</aside>
+
+<main class="main">
+<section id="chat" class="panel active">
+<h2>مساعد النصوص ✍️</h2>
+<div class="muted">اكتب نصك، رتّبه أو حوّله إلى ملف TXT بضغطة.</div>
+<div id="messages" class="chat">
+<div class="msg bot">اكتب النص اللي تبيه هنا، وتقدر تحفظه كملف TXT.</div>
+</div>
+<div class="compose">
+<input id="chatInput" placeholder="اكتب رسالتك...">
+<button class="primary" id="send">إرسال</button>
+</div>
+</section>
+
+<section id="txt" class="panel">
+<h2>مولّد ملف TXT 📄</h2>
+<p class="muted">اكتب أي نص أو فكرة، ثم أنشئ ملف TXT واحفظه على جهازك.</p>
+<input class="field" id="txtName" value="abo-7rb-rayan.txt">
+<textarea id="txtContent" rows="10" placeholder="اكتب النص هنا..."></textarea>
+<div class="row">
+<button class="primary" id="downloadTxt">إنشاء وتحميل TXT</button>
+<button class="secondary" id="copyTxt">نسخ النص</button>
+<button class="secondary" id="clearTxt">مسح</button>
+</div>
+<div class="muted">المحتوى يُحفظ كما كتبته، بدون إرسال بيانات إلى الإنترنت.</div>
+</section>
+
+<section id="tools" class="panel">
+<h2>صندوق الأدوات</h2>
+<div class="tools">
+<div class="tool"><b>منسّق النصوص</b><p>يشيل المسافات الزايدة ويرتب النص.</p><button class="secondary" onclick="useTool('clean')">فتح الأداة</button></div>
+<div class="tool"><b>مولّد كلمات مرور</b><p>ينشئ كلمة مرور عشوائية محلياً.</p><button class="secondary" onclick="useTool('password')">توليد</button></div>
+<div class="tool"><b>عداد الأحرف</b><p>احسب الأحرف والكلمات بسرعة.</p><button class="secondary" onclick="useTool('count')">فتح الأداة</button></div>
+<div class="tool"><b>مولّد يوزرات</b><p>أسماء مقترحة فقط، بدون فحص توفرها.</p><button class="secondary" onclick="switchTab('usernames')">فتح الأداة</button></div>
+</div>
+<div id="toolArea" style="margin-top:14px"></div>
+</section>
+
+<section id="usernames" class="panel">
+<h2>مولّد اليوزرات 🔤</h2>
+<p class="muted">توليد أسماء من 3 أو 4 خانات محلياً. النتائج ليست تأكيداً أن الاسم متاح على Discord.</p>
+<div class="row">
+<select id="ulen"><option value="3">ثلاثي</option><option value="4">رباعي</option></select>
+<input class="field" id="ucount" type="number" min="1" max="500" value="30" style="max-width:130px">
+</div>
+<div class="row">
+<button class="primary" id="generate">ولّد اليوزرات</button>
+<button class="secondary" id="copyUsers">نسخ</button>
+<button class="secondary" id="saveUsers">حفظ TXT</button>
+</div>
+<div id="userOutput" class="output">النتائج بتظهر هنا.</div>
+</section>
+
+<section id="code" class="panel">
+<h2>مساعد الأكواد 💻</h2>
+<p class="muted">اختر قالباً بسيطاً وخذ الكود للنسخ والتعديل.</p>
+<select id="template">
+<option value="html">صفحة HTML أساسية</option>
+<option value="py">برنامج Python ترحيبي</option>
+<option value="js">JavaScript عدّاد</option>
+</select>
+<div class="row">
+<button class="primary" id="makeCode">عرض الكود</button>
+<button class="secondary" id="copyCode">نسخ الكود</button>
+</div>
+<pre id="codeOutput" class="output" style="direction:ltr;text-align:left"></pre>
+</section>
+
+<section id="about" class="panel">
+<h2>عن Abo 7rb|Rayan</h2>
+<p>Abo 7rb|Rayan — أدوات محلية تعمل داخل المتصفح.</p>
+<p class="muted">جميع الأدوات تعمل محلياً.</p>
+<button class="secondary" onclick="if(confirm('إعادة ضبط الواجهة؟'))location.reload()">إعادة ضبط الواجهة</button>
+</section>
 </main>
-<footer>ABO 7RB © 2026</footer>
-<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+</div>
+<div class="footer">Abo 7rb|Rayan · BUILT FOR FUN 🔴</div>
+</div>
+
 <script>
-const $=id=>document.getElementById(id), panel=$('panel'), body=$('body'), result=$('result'), status=$('status');
-const templates={
-users:`<label>الاسم أو الكلمة</label><input id="base" placeholder="مثال: fero"><label>عدد اليوزرات</label><input id="amount" type="number" min="1" max="50" value="15"><button class="action" onclick="makeUsers()">توليد</button>`,
-password:`<label>طول كلمة المرور (8 إلى 64)</label><input id="plen" type="number" min="8" max="64" value="20"><label><input id="symbols" type="checkbox" checked style="width:auto"> تضمين الرموز</label><button class="action" onclick="makePassword()">توليد كلمة مرور</button>`,
-tiktok:`<label>يوزر تيك توك</label><input id="ttuser" placeholder="@username"><button class="action" onclick="openTikTok()">فتح الحساب</button>`,
-txt:`<label>اسم الملف</label><input id="filename" value="my-notes"><label>النص</label><textarea id="txttext" placeholder="اكتب أو الصق النص..."></textarea><label>فتح ملف TXT</label><input id="txtfile" type="file" accept=".txt,text/plain"><button class="action" onclick="saveTxt()">تحميل TXT</button><button class="action alt" onclick="copy('txttext')">نسخ</button>`,
-html:`<label>كود HTML</label><textarea id="htmlcode" style="direction:ltr;text-align:left;min-height:220px"><!doctype html><html><body style="font-family:Arial;text-align:center;padding:40px"><h1>Hello 👋</h1><button onclick="document.querySelector('h1').textContent='It works!'">Try me</button></body></html></textarea><button class="action" onclick="runHtml()">تشغيل المعاينة</button><label>المعاينة المعزولة</label><iframe id="frame" sandbox="allow-scripts" title="HTML preview"></iframe>`,
-python:`<label>كود Python</label><textarea id="pycode" style="direction:ltr;text-align:left;min-height:220px">print("Hello from ABO 7RB!")\nfor i in range(3):\n    print("Test", i + 1)</textarea><button class="action" onclick="runPython()">▶ تشغيل Python</button><div class="result" id="pyout">نتيجة تشغيل Python تظهر هنا.</div><p class="muted">يتم تشغيل Python في المتصفح باستخدام Pyodide. يحتاج اتصال إنترنت لتحميل المحرك أول مرة.</p>`,
-url:`<label>الرابط</label><input id="urlinput" placeholder="https://example.com"><button class="action" onclick="checkUrl()">فحص الصيغة</button>`,
-text:`<label>النص</label><textarea id="textinput" placeholder="اكتب النص هنا"></textarea><button class="action" onclick="transformText('upper')">أحرف كبيرة</button><button class="action alt" onclick="transformText('lower')">أحرف صغيرة</button><button class="action alt" onclick="transformText('trim')">تنظيف المسافات</button><button class="action alt" onclick="countText()">عدّ الكلمات والحروف</button><button class="action alt" onclick="copy('textinput')">نسخ</button>`,
-json:`<label>JSON</label><textarea id="jsoninput" style="direction:ltr;text-align:left" placeholder='{"name":"ABO 7RB"}'></textarea><button class="action" onclick="formatJson()">تنسيق وفحص</button>`
+const $=id=>document.getElementById(id);
+
+function switchTab(id){
+document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));
+document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+
+function reply(t){
+let s=t.trim().toLowerCase();
+if(!s)return 'اكتب شيء أول.';
+if(/سلام|هلا|مرحبا/.test(s))return 'هلا والله، وش تبي ننجز اليوم؟';
+if(/كود|برمج|بايثون|html/.test(s))return 'هات تفاصيل المشروع واللغة المطلوبة، وأرتّب لك الكود.';
+if(/يوزر|username/.test(s))return 'افتح مولّد اليوزرات من القائمة. التوليد ما يثبت التوفر.';
+if(/ديسكورد|discord/.test(s))return 'أقدر أساعدك بإدارة آمنة وبوت رسمي.';
+if(/شكرا|يعطيك العافية/.test(s))return 'العفو، يلا خلّنا ننجز شيء مفيد. 🔥';
+return 'وصلت الفكرة — عطِني تفاصيل أكثر عشان أعطيك حل مضبوط.';
+}
+
+function addMsg(text,cls){
+let d=document.createElement('div');
+d.className='msg '+cls;
+d.textContent=text;
+$('messages').appendChild(d);
+$('messages').scrollTop=$('messages').scrollHeight;
+}
+function send(){
+let v=$('chatInput').value.trim();
+if(!v)return;
+addMsg(v,'user');
+$('chatInput').value='';
+setTimeout(()=>addMsg(reply(v),'bot'),180);
+}
+$('send').onclick=send;
+$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+
+let generated=[];
+$('generate').onclick=()=>{
+let n=Math.max(1,Math.min(500,Number($('ucount').value)||1));
+let len=Number($('ulen').value);
+let chars='abcdefghijklmnopqrstuvwxyz0123456789';
+let set=new Set();
+while(set.size<n){
+let x='';
+for(let i=0;i<len;i++)x+=chars[Math.floor(Math.random()*chars.length)];
+set.add(x);
+}
+generated=[...set];
+$('userOutput').textContent=generated.join('\n');
 };
-document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{
- const key=b.dataset.open; $('title').textContent=b.innerText;body.innerHTML=templates[key];
- result.classList.add('hidden');status.textContent='';panel.classList.remove('hidden');panel.scrollIntoView({behavior:'smooth'});
- if(key==='txt')$('txtfile').onchange=readTxt;
-});
-function show(v){result.textContent=v;result.classList.remove('hidden')}
-function rand(n,chars){let a=new Uint32Array(n);crypto.getRandomValues(a);return [...a].map(x=>chars[x%chars.length]).join('')}
-function makeUsers(){
- let base=($('base').value.trim().replace(/[^a-zA-Z0-9_]/g,'')||'user').slice(0,14);
- let n=Math.max(1,Math.min(50,Number($('amount').value)||15)),out=[];
- for(let i=0;i<n;i++)out.push(base+['_','x','7','real','its',''][i%6]+rand(3,'abcdefghijklmnopqrstuvwxyz0123456789'));
- show(out.join('\n'));status.textContent='اقتراحات فقط؛ لم يتم فحص التوفر.';
+
+$('copyUsers').onclick=()=>copyText(generated.join('\n'));
+$('saveUsers').onclick=()=>download('abo7rb-usernames.txt',generated.join('\n'));
+
+function copyText(t){
+if(!t){alert('ما فيه شيء للنسخ.');return;}
+if(navigator.clipboard&&location.protocol==='https:'){
+navigator.clipboard.writeText(t).then(()=>alert('تم النسخ')).catch(()=>fallback(t));
+}else fallback(t);
 }
-function makePassword(){
- let n=Math.max(8,Math.min(64,Number($('plen').value)||20)),c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
- if($('symbols').checked)c+='!@#$%&*_-+=?';show(rand(n,c));
+function fallback(t){
+let a=document.createElement('textarea');
+a.value=t;
+document.body.appendChild(a);
+a.select();
+document.execCommand('copy');
+a.remove();
+alert('تم النسخ');
 }
-function openTikTok(){
- let u=$('ttuser').value.trim().replace(/^@/,'');
- if(!/^[a-zA-Z0-9._]{2,24}$/.test(u)){status.textContent='صيغة اليوزر غير صحيحة.';return}
- window.open('https://www.tiktok.com/@'+encodeURIComponent(u),'_blank','noopener');status.textContent='فتحنا رابط الحساب؛ لا يمكن استخراج كلمة المرور أو تأكيد وجود الحساب هنا.';
+function download(name,text){
+let a=document.createElement('a');
+let u=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+a.href=u;
+a.download=name;
+a.click();
+URL.revokeObjectURL(u);
 }
-function readTxt(e){
- let f=e.target.files[0];if(!f)return;if(f.size>5*1024*1024){status.textContent='الحد الأقصى 5MB.';return}
- let r=new FileReader();r.onload=()=>{$('txttext').value=r.result;$('filename').value=f.name.replace(/\.txt$/i,'');status.textContent='تم فتح الملف محلياً.'};r.readAsText(f);
+
+const templates={
+html:'<!doctype html>\n<html lang="ar" dir="rtl">\n<head><meta charset="utf-8"><title>My Page</title></head>\n<body><h1>هلا!</h1></body>\n</html>',
+py:'def main():\n    print("Hello from Abo 7rb|Rayan!")\n\nif __name__ == "__main__":\n    main()',
+js:'let count = 0;\nconst button = document.querySelector("button");\nbutton.addEventListener("click", () => {\n  count++;\n  document.querySelector("p").textContent = count;\n});'
+};
+$('makeCode').onclick=()=>{$('codeOutput').textContent=templates[$('template').value]};
+$('copyCode').onclick=()=>copyText($('codeOutput').textContent);
+
+function useTool(type){
+let a=$('toolArea');
+if(type==='clean'){
+a.innerHTML='<h3>منسّق النصوص</h3><textarea id="toolInput" rows="4"></textarea><button class="primary" id="runTool">تنسيق</button><div id="toolResult" class="output"></div>';
+$('runTool').onclick=()=>$('toolResult').textContent=$('toolInput').value.split('\n').map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean).join('\n');
+}else if(type==='password'){
+let chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';
+let p=Array.from({length:20},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
+a.innerHTML='<h3>كلمة مرور عشوائية</h3><div class="output" id="passOut"></div><button class="secondary" id="passCopy">نسخ</button>';
+$('passOut').textContent=p;
+$('passCopy').onclick=()=>copyText(p);
+}else{
+a.innerHTML='<h3>عداد النصوص</h3><textarea id="toolInput" rows="4"></textarea><div id="toolResult" class="output">الأحرف: 0 · الكلمات: 0</div>';
+$('toolInput').oninput=()=>{
+let v=$('toolInput').value;
+$('toolResult').textContent='الأحرف: '+v.length+' · الكلمات: '+(v.trim()?v.trim().split(/\s+/).length:0);
+};
 }
-function saveTxt(){
- let name=($('filename').value.trim()||'my-notes').replace(/[\\/:*?"<>|]/g,'_');
- let blob=new Blob(['\ufeff',$('txttext').value],{type:'text/plain;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=u;a.download=name.endsWith('.txt')?name:name+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);status.textContent='تم إنشاء ملف TXT.';
 }
-async function copy(id){try{await navigator.clipboard.writeText($(id).value);status.textContent='تم النسخ.'}catch(e){status.textContent='تعذر النسخ التلقائي؛ انسخ النص يدوياً.'}}
-function runHtml(){$('frame').srcdoc=$('htmlcode').value;status.textContent='تم تشغيل HTML داخل إطار معزول.'}
-function checkUrl(){
- try{let u=new URL($('urlinput').value.trim());if(!['http:','https:'].includes(u.protocol))throw 0;show('الرابط بصيغة صحيحة:\n'+u.href)}
- catch(e){show('الرابط غير صالح. استخدم https:// أو http://')}
-}
-function transformText(mode){
- let t=$('textinput').value;if(mode==='upper')t=t.toUpperCase();if(mode==='lower')t=t.toLowerCase();if(mode==='trim')t=t.replace(/\s+/g,' ').trim();$('textinput').value=t;show(t||'لا يوجد نص.');
-}
-function countText(){
- let t=$('textinput').value,w=t.trim()?t.trim().split(/\s+/).length:0;
- show('الحروف: '+t.length+'\nالكلمات: '+w+'\nالأسطر: '+(t?t.split(/\r?\n/).length:0));
-}
-function formatJson(){
- try{$('jsoninput').value=JSON.stringify(JSON.parse($('jsoninput').value),null,2);show('JSON صحيح وتم تنسيقه.')}
- catch(e){show('JSON غير صحيح: '+e.message)}
-}
-let pyodide=null;
-async function runPython(){
- const out=$('pyout');out.textContent='جاري تجهيز Python...';
- try{
-  if(!pyodide)pyodide=await loadPyodide();
-  let logs=[];pyodide.setStdout({batched:s=>logs.push(s)});pyodide.setStderr({batched:s=>logs.push(s)});
-  await pyodide.runPythonAsync($('pycode').value);
-  out.textContent=logs.join('')||'انتهى التنفيذ بدون مخرجات.';
- }catch(e){out.textContent=String(e)}
-}
+
+$('downloadTxt').onclick=()=>{
+let content=$('txtContent').value;
+if(!content.trim()){alert('اكتب النص أولاً.');return;}
+let name=$('txtName').value.trim()||'abo-7rb-rayan.txt';
+if(!name.toLowerCase().endsWith('.txt'))name+='.txt';
+download(name,content);
+};
+$('copyTxt').onclick=()=>copyText($('txtContent').value);
+$('clearTxt').onclick=()=>{
+$('txtContent').value='';
+$('txtName').value='abo-7rb-rayan.txt';
+};
 </script>
 </body>
 </html>
