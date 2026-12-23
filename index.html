@@ -1,267 +1,86 @@
-
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Abo 7rb|Rayan</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abo 7rb</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#070707;--panel:#121212;--red:#ff2442;--muted:#a8a8a8;--line:#44202a}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top,#240910 0,#080808 48%,#050505 100%);color:#f5f5f5;font-family:system-ui,sans-serif;min-height:100vh}
-.wrap{max-width:960px;margin:auto;padding:22px}
-.top{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);background:#100b0d;padding:16px 19px;border-radius:18px}
-.brand{font-weight:900;color:var(--red);font-size:21px}
-.status{font-size:12px;color:#72f0a0}
-.hero{text-align:center;padding:35px 10px 22px}
-.hero h1{font-size:clamp(32px,7vw,58px);margin:0;color:var(--red)}
-.hero p{color:#aaa}
-.layout{display:grid;grid-template-columns:220px 1fr;gap:16px}
-.nav,.main{background:#101010;border:1px solid var(--line);border-radius:18px;padding:15px}
-.nav h3{color:#ff7182;font-size:13px}
-.nav button{width:100%;text-align:right;margin:4px 0;background:#171717;color:#eee;border:1px solid #292020;padding:12px;border-radius:11px;cursor:pointer}
-.nav button.active,.nav button:hover{border-color:var(--red);background:#2b1017}
-.panel{display:none}.panel.active{display:block}
-.panel h2{color:var(--red)}
-.muted{color:var(--muted);font-size:13px}
-.chat{height:360px;overflow:auto;background:#090909;border:1px solid #2d2023;border-radius:14px;padding:12px;margin:12px 0}
-.msg{max-width:88%;padding:11px 13px;border-radius:13px;margin:9px 0;line-height:1.6;white-space:pre-wrap}
-.bot{background:#241016;border:1px solid #64202e;margin-left:auto}
-.user{background:#202020;margin-right:auto}
-.compose{display:flex;gap:8px}
-.compose input,.field,select,textarea{width:100%;background:#090909;color:#fff;border:1px solid #49303a;border-radius:11px;padding:12px;font:inherit}
-textarea{resize:vertical}
-button.primary{background:var(--red);color:white;border:0;border-radius:11px;padding:11px 16px;font-weight:800;cursor:pointer}
-button.secondary{background:#1a1a1a;color:#eee;border:1px solid #49303a;border-radius:11px;padding:10px 14px;cursor:pointer}
-.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tool{background:#171313;border:1px solid #44202a;border-radius:13px;padding:14px}
-.tool b{color:#ff667b}.tool p{color:#aaa;font-size:13px}
-.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:10px 0}
-.output{background:#080808;border:1px solid #49303a;padding:12px;border-radius:11px;min-height:60px;white-space:pre-wrap;overflow-wrap:anywhere}
-.footer{text-align:center;color:#666;font-size:12px;padding:20px}
-@media(max-width:650px){.layout{grid-template-columns:1fr}.nav{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}.nav h3{grid-column:1/-1}.nav button{margin:0}.tools{grid-template-columns:1fr}.wrap{padding:12px}}
+  :root{
+    --bg:#090711; --card:#171222; --primary:#9149E8; --neon:#A35CFF;
+    --text:#F5EFFF; --muted:#B5A9C5; --border:#2a1f3d; --ok:#3ddc84;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text); font-family:'Cairo',sans-serif;
+    line-height:1.7; min-height:100vh; display:grid; place-items:center; padding:24px;
+  }
+  .card{
+    width:100%; max-width:380px; background:var(--card);
+    border:1px solid var(--border); border-radius:14px; overflow:hidden;
+    box-shadow:0 0 30px rgba(163,92,255,.18);
+  }
+  .banner{height:84px; background:linear-gradient(135deg,#9149E8,#A35CFF 55%,#5b21b6)}
+  .avatar-wrap{padding:0 20px; margin-top:-44px; position:relative; width:max-content}
+  .avatar{
+    width:88px;height:88px;border-radius:50%; background:#0f0b18; color:var(--neon);
+    display:grid;place-items:center; font-size:30px; font-weight:800;
+    border:6px solid var(--card); letter-spacing:1px;
+  }
+  .dot{
+    position:absolute; bottom:8px; left:8px; width:20px;height:20px;border-radius:50%;
+    background:var(--ok); border:4px solid var(--card); box-shadow:0 0 10px var(--ok);
+  }
+  .body{padding:12px 20px 20px}
+  .name{font-size:23px; font-weight:800; line-height:1.3}
+  .handle{color:var(--muted); font-size:14px; direction:ltr; text-align:right}
+  .divider{height:1px; background:var(--border); margin:14px 0}
+  .label{font-size:11px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--neon)}
+  .about{color:var(--muted); font-size:13px; margin-top:6px; min-height:20px}
+  .row{display:flex; gap:10px; margin-top:16px}
+  .btn{
+    flex:1; border:0; padding:11px 0; border-radius:10px; font-family:inherit;
+    font-weight:700; font-size:.9rem; cursor:pointer; transition:.15s;
+    background:var(--primary); color:#fff;
+  }
+  .btn:hover{transform:translateY(-1px); filter:brightness(1.15)}
+  .btn.ghost{background:#0f0b18; color:var(--neon); border:1px solid var(--border)}
+  .btn.ghost:hover{border-color:var(--neon)}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header class="top">
-<div class="brand">🔥 Abo 7rb|Rayan</div>
-<div class="status">● النظام جاهز</div>
-</header>
 
-<section class="hero">
-<h1>Abo 7rb|Rayan</h1>
-<p>مساعدك الذكي — اكتب طلبك وخذ نتيجة مرتبة بملف TXT.</p>
-</section>
+  <div class="card">
+    <div class="banner"></div>
 
-<div class="layout">
-<aside class="nav">
-<h3>لوحة التحكم</h3>
-<button class="active" data-tab="chat">✍️ النصوص</button>
-<button data-tab="txt">📄 ملف TXT</button>
-<button data-tab="tools">🧰 الأدوات</button>
-<button data-tab="usernames">🔤 مولّد اليوزرات</button>
-<button data-tab="code">💻 مولّد الأكواد</button>
-<button data-tab="about">⚙️ عن الموقع</button>
-</aside>
+    <div class="avatar-wrap">
+      <div class="avatar">A7</div>
+      <div class="dot"></div>
+    </div>
 
-<main class="main">
-<section id="chat" class="panel active">
-<h2>مساعد النصوص ✍️</h2>
-<div class="muted">اكتب نصك، رتّبه أو حوّله إلى ملف TXT بضغطة.</div>
-<div id="messages" class="chat">
-<div class="msg bot">اكتب النص اللي تبيه هنا، وتقدر تحفظه كملف TXT.</div>
-</div>
-<div class="compose">
-<input id="chatInput" placeholder="اكتب رسالتك...">
-<button class="primary" id="send">إرسال</button>
-</div>
-</section>
+    <div class="body">
+      <div class="name">Abo 7rb</div>
+      <div class="handle">@abo7rb</div>
 
-<section id="txt" class="panel">
-<h2>مولّد ملف TXT 📄</h2>
-<p class="muted">اكتب أي نص أو فكرة، ثم أنشئ ملف TXT واحفظه على جهازك.</p>
-<input class="field" id="txtName" value="abo-7rb-rayan.txt">
-<textarea id="txtContent" rows="10" placeholder="اكتب النص هنا..."></textarea>
-<div class="row">
-<button class="primary" id="downloadTxt">إنشاء وتحميل TXT</button>
-<button class="secondary" id="copyTxt">نسخ النص</button>
-<button class="secondary" id="clearTxt">مسح</button>
-</div>
-<div class="muted">المحتوى يُحفظ كما كتبته، بدون إرسال بيانات إلى الإنترنت.</div>
-</section>
+      <div class="divider"></div>
+      <div class="label">About me</div>
+      <div class="about"></div>
 
-<section id="tools" class="panel">
-<h2>صندوق الأدوات</h2>
-<div class="tools">
-<div class="tool"><b>منسّق النصوص</b><p>يشيل المسافات الزايدة ويرتب النص.</p><button class="secondary" onclick="useTool('clean')">فتح الأداة</button></div>
-<div class="tool"><b>مولّد كلمات مرور</b><p>ينشئ كلمة مرور عشوائية محلياً.</p><button class="secondary" onclick="useTool('password')">توليد</button></div>
-<div class="tool"><b>عداد الأحرف</b><p>احسب الأحرف والكلمات بسرعة.</p><button class="secondary" onclick="useTool('count')">فتح الأداة</button></div>
-<div class="tool"><b>مولّد يوزرات</b><p>أسماء مقترحة فقط، بدون فحص توفرها.</p><button class="secondary" onclick="switchTab('usernames')">فتح الأداة</button></div>
-</div>
-<div id="toolArea" style="margin-top:14px"></div>
-</section>
-
-<section id="usernames" class="panel">
-<h2>مولّد اليوزرات 🔤</h2>
-<p class="muted">توليد أسماء من 3 أو 4 خانات محلياً. النتائج ليست تأكيداً أن الاسم متاح على Discord.</p>
-<div class="row">
-<select id="ulen"><option value="3">ثلاثي</option><option value="4">رباعي</option></select>
-<input class="field" id="ucount" type="number" min="1" max="500" value="30" style="max-width:130px">
-</div>
-<div class="row">
-<button class="primary" id="generate">ولّد اليوزرات</button>
-<button class="secondary" id="copyUsers">نسخ</button>
-<button class="secondary" id="saveUsers">حفظ TXT</button>
-</div>
-<div id="userOutput" class="output">النتائج بتظهر هنا.</div>
-</section>
-
-<section id="code" class="panel">
-<h2>مساعد الأكواد 💻</h2>
-<p class="muted">اختر قالباً بسيطاً وخذ الكود للنسخ والتعديل.</p>
-<select id="template">
-<option value="html">صفحة HTML أساسية</option>
-<option value="py">برنامج Python ترحيبي</option>
-<option value="js">JavaScript عدّاد</option>
-</select>
-<div class="row">
-<button class="primary" id="makeCode">عرض الكود</button>
-<button class="secondary" id="copyCode">نسخ الكود</button>
-</div>
-<pre id="codeOutput" class="output" style="direction:ltr;text-align:left"></pre>
-</section>
-
-<section id="about" class="panel">
-<h2>عن Abo 7rb|Rayan</h2>
-<p>Abo 7rb|Rayan — أدوات محلية تعمل داخل المتصفح.</p>
-<p class="muted">جميع الأدوات تعمل محلياً.</p>
-<button class="secondary" onclick="if(confirm('إعادة ضبط الواجهة؟'))location.reload()">إعادة ضبط الواجهة</button>
-</section>
-</main>
-</div>
-<div class="footer">Abo 7rb|Rayan · BUILT FOR FUN 🔴</div>
-</div>
+      <div class="row">
+        <button class="btn" onclick="cp('Abo 7rb',this)">نسخ الاسم</button>
+        <button class="btn ghost" onclick="cp('@abo7rb',this)">نسخ اليوزر</button>
+      </div>
+    </div>
+  </div>
 
 <script>
-const $=id=>document.getElementById(id);
-
-function switchTab(id){
-document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));
-document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
-}
-document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
-
-function reply(t){
-let s=t.trim().toLowerCase();
-if(!s)return 'اكتب شيء أول.';
-if(/سلام|هلا|مرحبا/.test(s))return 'هلا والله، وش تبي ننجز اليوم؟';
-if(/كود|برمج|بايثون|html/.test(s))return 'هات تفاصيل المشروع واللغة المطلوبة، وأرتّب لك الكود.';
-if(/يوزر|username/.test(s))return 'افتح مولّد اليوزرات من القائمة. التوليد ما يثبت التوفر.';
-if(/ديسكورد|discord/.test(s))return 'أقدر أساعدك بإدارة آمنة وبوت رسمي.';
-if(/شكرا|يعطيك العافية/.test(s))return 'العفو، يلا خلّنا ننجز شيء مفيد. 🔥';
-return 'وصلت الفكرة — عطِني تفاصيل أكثر عشان أعطيك حل مضبوط.';
-}
-
-function addMsg(text,cls){
-let d=document.createElement('div');
-d.className='msg '+cls;
-d.textContent=text;
-$('messages').appendChild(d);
-$('messages').scrollTop=$('messages').scrollHeight;
-}
-function send(){
-let v=$('chatInput').value.trim();
-if(!v)return;
-addMsg(v,'user');
-$('chatInput').value='';
-setTimeout(()=>addMsg(reply(v),'bot'),180);
-}
-$('send').onclick=send;
-$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
-
-let generated=[];
-$('generate').onclick=()=>{
-let n=Math.max(1,Math.min(500,Number($('ucount').value)||1));
-let len=Number($('ulen').value);
-let chars='abcdefghijklmnopqrstuvwxyz0123456789';
-let set=new Set();
-while(set.size<n){
-let x='';
-for(let i=0;i<len;i++)x+=chars[Math.floor(Math.random()*chars.length)];
-set.add(x);
-}
-generated=[...set];
-$('userOutput').textContent=generated.join('\n');
-};
-
-$('copyUsers').onclick=()=>copyText(generated.join('\n'));
-$('saveUsers').onclick=()=>download('abo7rb-usernames.txt',generated.join('\n'));
-
-function copyText(t){
-if(!t){alert('ما فيه شيء للنسخ.');return;}
-if(navigator.clipboard&&location.protocol==='https:'){
-navigator.clipboard.writeText(t).then(()=>alert('تم النسخ')).catch(()=>fallback(t));
-}else fallback(t);
-}
-function fallback(t){
-let a=document.createElement('textarea');
-a.value=t;
-document.body.appendChild(a);
-a.select();
-document.execCommand('copy');
-a.remove();
-alert('تم النسخ');
-}
-function download(name,text){
-let a=document.createElement('a');
-let u=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
-a.href=u;
-a.download=name;
-a.click();
-URL.revokeObjectURL(u);
-}
-
-const templates={
-html:'<!doctype html>\n<html lang="ar" dir="rtl">\n<head><meta charset="utf-8"><title>My Page</title></head>\n<body><h1>هلا!</h1></body>\n</html>',
-py:'def main():\n    print("Hello from Abo 7rb|Rayan!")\n\nif __name__ == "__main__":\n    main()',
-js:'let count = 0;\nconst button = document.querySelector("button");\nbutton.addEventListener("click", () => {\n  count++;\n  document.querySelector("p").textContent = count;\n});'
-};
-$('makeCode').onclick=()=>{$('codeOutput').textContent=templates[$('template').value]};
-$('copyCode').onclick=()=>copyText($('codeOutput').textContent);
-
-function useTool(type){
-let a=$('toolArea');
-if(type==='clean'){
-a.innerHTML='<h3>منسّق النصوص</h3><textarea id="toolInput" rows="4"></textarea><button class="primary" id="runTool">تنسيق</button><div id="toolResult" class="output"></div>';
-$('runTool').onclick=()=>$('toolResult').textContent=$('toolInput').value.split('\n').map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean).join('\n');
-}else if(type==='password'){
-let chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';
-let p=Array.from({length:20},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
-a.innerHTML='<h3>كلمة مرور عشوائية</h3><div class="output" id="passOut"></div><button class="secondary" id="passCopy">نسخ</button>';
-$('passOut').textContent=p;
-$('passCopy').onclick=()=>copyText(p);
-}else{
-a.innerHTML='<h3>عداد النصوص</h3><textarea id="toolInput" rows="4"></textarea><div id="toolResult" class="output">الأحرف: 0 · الكلمات: 0</div>';
-$('toolInput').oninput=()=>{
-let v=$('toolInput').value;
-$('toolResult').textContent='الأحرف: '+v.length+' · الكلمات: '+(v.trim()?v.trim().split(/\s+/).length:0);
-};
-}
-}
-
-$('downloadTxt').onclick=()=>{
-let content=$('txtContent').value;
-if(!content.trim()){alert('اكتب النص أولاً.');return;}
-let name=$('txtName').value.trim()||'abo-7rb-rayan.txt';
-if(!name.toLowerCase().endsWith('.txt'))name+='.txt';
-download(name,content);
-};
-$('copyTxt').onclick=()=>copyText($('txtContent').value);
-$('clearTxt').onclick=()=>{
-$('txtContent').value='';
-$('txtName').value='abo-7rb-rayan.txt';
-};
+  function cp(t,b){
+    navigator.clipboard.writeText(t).then(()=>{
+      const o=b.textContent; b.textContent="تم النسخ ✓";
+      setTimeout(()=>b.textContent=o,1200);
+    });
+  }
 </script>
+
 </body>
 </html>
