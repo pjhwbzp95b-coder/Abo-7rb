@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09090f">
+<title>ABO 7RB TOOLS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#09090f;color:#f6f4fb;font-family:system-ui,Arial,sans-serif}
+header{padding:26px 15px;text-align:center;background:#101019;border-bottom:1px solid #292638}
+.logo{font-size:30px;font-weight:950;letter-spacing:1px}.logo span{color:#b56cff}
+header p,.muted{color:#9a94a6;font-size:13px}
+main{max-width:1000px;margin:22px auto;padding:0 14px}
+h2{font-size:18px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.tool{min-height:95px;text-align:right;background:#15141d;border:1px solid #302c3b;border-radius:14px;color:#fff;padding:15px;cursor:pointer}
+.tool:hover{border-color:#a855f7}.tool b{display:block;margin-bottom:6px}.tool small{color:#a29bad}
+.card{margin-top:16px;background:#15141d;border:1px solid #302c3b;border-radius:15px;padding:18px}
+label{display:block;color:#d2ccdc;font-size:13px;margin:12px 0 6px}
+input,textarea,select{width:100%;background:#09090f;border:1px solid #3a3545;border-radius:9px;color:white;padding:12px;font:inherit}
+textarea{min-height:145px;resize:vertical}
+button.action{background:#9333ea;color:white;border:0;border-radius:9px;padding:11px 15px;margin:8px 5px 0 0;font-weight:700;cursor:pointer}
+button.alt{background:#393344}
+.result{white-space:pre-wrap;overflow-wrap:anywhere;direction:auto;background:#09090f;border:1px solid #393443;border-radius:9px;padding:13px;margin-top:12px;min-height:42px}
+.status{color:#c4b5fd;font-size:13px;margin-top:9px}.hidden{display:none}
+iframe{width:100%;height:300px;background:white;border:1px solid #393443;border-radius:9px}
+footer{text-align:center;color:#716b7c;font-size:12px;padding:25px}
+@media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:390px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="logo">ABO <span>7RB</span> TOOLS</div><p>أدوات تعمل مباشرة داخل المتصفح ⚡</p></header>
+<main>
+<h2>⚡ اختر الأداة</h2>
+<div class="grid">
+<button class="tool" data-open="users"><b>👤 مولّد يوزرات</b><small>توليد اقتراحات حسب الاسم</small></button>
+<button class="tool" data-open="password"><b>🔐 مولّد كلمات مرور</b><small>كلمات عشوائية قوية</small></button>
+<button class="tool" data-open="tiktok"><b>🎵 TikTok</b><small>فتح الحساب باليوزر</small></button>
+<button class="tool" data-open="txt"><b>📝 TXT</b><small>كتابة وفتح وتحميل ملفات</small></button>
+<button class="tool" data-open="html"><b>🌐 HTML Lab</b><small>كتابة ومعاينة HTML</small></button>
+<button class="tool" data-open="python"><b>🐍 Python Lab</b><small>تشغيل Python داخل المتصفح</small></button>
+<button class="tool" data-open="url"><b>🔗 فاحص الروابط</b><small>فحص صيغة الرابط</small></button>
+<button class="tool" data-open="text"><b>🔤 أدوات النص</b><small>تنسيق وعدّ النصوص</small></button>
+<button class="tool" data-open="json"><b>🧩 JSON Formatter</b><small>تنسيق والتحقق من JSON</small></button>
+</div>
+<section class="card hidden" id="panel">
+<h2 id="title"></h2><div id="body"></div><div class="result hidden" id="result"></div><div class="status" id="status"></div>
+</section>
+<p class="muted">الأدوات المحلية تعمل داخل جهازك ولا ترفع النصوص أو الملفات. لا يمكن لملف HTML وحده الوصول إلى كلمات مرور الحسابات أو تأكيد توفر يوزرات TikTok أو إنشاء ردود ذكاء اصطناعي دون خدمة خارجية.</p>
+</main>
+<footer>ABO 7RB © 2026</footer>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+<script>
+const $=id=>document.getElementById(id), panel=$('panel'), body=$('body'), result=$('result'), status=$('status');
+const templates={
+users:`<label>الاسم أو الكلمة</label><input id="base" placeholder="مثال: fero"><label>عدد اليوزرات</label><input id="amount" type="number" min="1" max="50" value="15"><button class="action" onclick="makeUsers()">توليد</button>`,
+password:`<label>طول كلمة المرور (8 إلى 64)</label><input id="plen" type="number" min="8" max="64" value="20"><label><input id="symbols" type="checkbox" checked style="width:auto"> تضمين الرموز</label><button class="action" onclick="makePassword()">توليد كلمة مرور</button>`,
+tiktok:`<label>يوزر تيك توك</label><input id="ttuser" placeholder="@username"><button class="action" onclick="openTikTok()">فتح الحساب</button>`,
+txt:`<label>اسم الملف</label><input id="filename" value="my-notes"><label>النص</label><textarea id="txttext" placeholder="اكتب أو الصق النص..."></textarea><label>فتح ملف TXT</label><input id="txtfile" type="file" accept=".txt,text/plain"><button class="action" onclick="saveTxt()">تحميل TXT</button><button class="action alt" onclick="copy('txttext')">نسخ</button>`,
+html:`<label>كود HTML</label><textarea id="htmlcode" style="direction:ltr;text-align:left;min-height:220px"><!doctype html><html><body style="font-family:Arial;text-align:center;padding:40px"><h1>Hello 👋</h1><button onclick="document.querySelector('h1').textContent='It works!'">Try me</button></body></html></textarea><button class="action" onclick="runHtml()">تشغيل المعاينة</button><label>المعاينة المعزولة</label><iframe id="frame" sandbox="allow-scripts" title="HTML preview"></iframe>`,
+python:`<label>كود Python</label><textarea id="pycode" style="direction:ltr;text-align:left;min-height:220px">print("Hello from ABO 7RB!")\nfor i in range(3):\n    print("Test", i + 1)</textarea><button class="action" onclick="runPython()">▶ تشغيل Python</button><div class="result" id="pyout">نتيجة تشغيل Python تظهر هنا.</div><p class="muted">يتم تشغيل Python في المتصفح باستخدام Pyodide. يحتاج اتصال إنترنت لتحميل المحرك أول مرة.</p>`,
+url:`<label>الرابط</label><input id="urlinput" placeholder="https://example.com"><button class="action" onclick="checkUrl()">فحص الصيغة</button>`,
+text:`<label>النص</label><textarea id="textinput" placeholder="اكتب النص هنا"></textarea><button class="action" onclick="transformText('upper')">أحرف كبيرة</button><button class="action alt" onclick="transformText('lower')">أحرف صغيرة</button><button class="action alt" onclick="transformText('trim')">تنظيف المسافات</button><button class="action alt" onclick="countText()">عدّ الكلمات والحروف</button><button class="action alt" onclick="copy('textinput')">نسخ</button>`,
+json:`<label>JSON</label><textarea id="jsoninput" style="direction:ltr;text-align:left" placeholder='{"name":"ABO 7RB"}'></textarea><button class="action" onclick="formatJson()">تنسيق وفحص</button>`
+};
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{
+ const key=b.dataset.open; $('title').textContent=b.innerText;body.innerHTML=templates[key];
+ result.classList.add('hidden');status.textContent='';panel.classList.remove('hidden');panel.scrollIntoView({behavior:'smooth'});
+ if(key==='txt')$('txtfile').onchange=readTxt;
+});
+function show(v){result.textContent=v;result.classList.remove('hidden')}
+function rand(n,chars){let a=new Uint32Array(n);crypto.getRandomValues(a);return [...a].map(x=>chars[x%chars.length]).join('')}
+function makeUsers(){
+ let base=($('base').value.trim().replace(/[^a-zA-Z0-9_]/g,'')||'user').slice(0,14);
+ let n=Math.max(1,Math.min(50,Number($('amount').value)||15)),out=[];
+ for(let i=0;i<n;i++)out.push(base+['_','x','7','real','its',''][i%6]+rand(3,'abcdefghijklmnopqrstuvwxyz0123456789'));
+ show(out.join('\n'));status.textContent='اقتراحات فقط؛ لم يتم فحص التوفر.';
+}
+function makePassword(){
+ let n=Math.max(8,Math.min(64,Number($('plen').value)||20)),c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+ if($('symbols').checked)c+='!@#$%&*_-+=?';show(rand(n,c));
+}
+function openTikTok(){
+ let u=$('ttuser').value.trim().replace(/^@/,'');
+ if(!/^[a-zA-Z0-9._]{2,24}$/.test(u)){status.textContent='صيغة اليوزر غير صحيحة.';return}
+ window.open('https://www.tiktok.com/@'+encodeURIComponent(u),'_blank','noopener');status.textContent='فتحنا رابط الحساب؛ لا يمكن استخراج كلمة المرور أو تأكيد وجود الحساب هنا.';
+}
+function readTxt(e){
+ let f=e.target.files[0];if(!f)return;if(f.size>5*1024*1024){status.textContent='الحد الأقصى 5MB.';return}
+ let r=new FileReader();r.onload=()=>{$('txttext').value=r.result;$('filename').value=f.name.replace(/\.txt$/i,'');status.textContent='تم فتح الملف محلياً.'};r.readAsText(f);
+}
+function saveTxt(){
+ let name=($('filename').value.trim()||'my-notes').replace(/[\\/:*?"<>|]/g,'_');
+ let blob=new Blob(['\ufeff',$('txttext').value],{type:'text/plain;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=u;a.download=name.endsWith('.txt')?name:name+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);status.textContent='تم إنشاء ملف TXT.';
+}
+async function copy(id){try{await navigator.clipboard.writeText($(id).value);status.textContent='تم النسخ.'}catch(e){status.textContent='تعذر النسخ التلقائي؛ انسخ النص يدوياً.'}}
+function runHtml(){$('frame').srcdoc=$('htmlcode').value;status.textContent='تم تشغيل HTML داخل إطار معزول.'}
+function checkUrl(){
+ try{let u=new URL($('urlinput').value.trim());if(!['http:','https:'].includes(u.protocol))throw 0;show('الرابط بصيغة صحيحة:\n'+u.href)}
+ catch(e){show('الرابط غير صالح. استخدم https:// أو http://')}
+}
+function transformText(mode){
+ let t=$('textinput').value;if(mode==='upper')t=t.toUpperCase();if(mode==='lower')t=t.toLowerCase();if(mode==='trim')t=t.replace(/\s+/g,' ').trim();$('textinput').value=t;show(t||'لا يوجد نص.');
+}
+function countText(){
+ let t=$('textinput').value,w=t.trim()?t.trim().split(/\s+/).length:0;
+ show('الحروف: '+t.length+'\nالكلمات: '+w+'\nالأسطر: '+(t?t.split(/\r?\n/).length:0));
+}
+function formatJson(){
+ try{$('jsoninput').value=JSON.stringify(JSON.parse($('jsoninput').value),null,2);show('JSON صحيح وتم تنسيقه.')}
+ catch(e){show('JSON غير صحيح: '+e.message)}
+}
+let pyodide=null;
+async function runPython(){
+ const out=$('pyout');out.textContent='جاري تجهيز Python...';
+ try{
+  if(!pyodide)pyodide=await loadPyodide();
+  let logs=[];pyodide.setStdout({batched:s=>logs.push(s)});pyodide.setStderr({batched:s=>logs.push(s)});
+  await pyodide.runPythonAsync($('pycode').value);
+  out.textContent=logs.join('')||'انتهى التنفيذ بدون مخرجات.';
+ }catch(e){out.textContent=String(e)}
+}
+</script>
+</body>
+</html>
